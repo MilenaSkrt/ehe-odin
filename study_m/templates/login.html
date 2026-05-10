@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 0 auto; background:white; padding:30px; border-radius:16px;">
+    <h1 style="margin-bottom:20px;">Вход</h1>
+
+    <form id="loginForm">
+        <div style="margin-bottom:15px;">
+            <input type="email" id="email" placeholder="Email" required style="width:100%; padding:12px;">
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <input type="password" id="password" placeholder="Пароль" required style="width:100%; padding:12px;">
+        </div>
+
+        <button type="submit" style="width:100%; padding:12px;">
+            Войти
+        </button>
+    </form>
+
+    <div id="message" style="margin-top:15px;"></div>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const response = await fetch("/auth/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+        })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        localStorage.setItem("token", data.access_token);
+        window.location.href = "/";
+    } else {
+        document.getElementById("message").innerText = data.detail;
+    }
+});
+</script>
+{% endblock %}
